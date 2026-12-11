@@ -1657,28 +1657,28 @@ Error generating stack: `+j.message+`
 (function(){
   function getLang(){ try{ return localStorage.getItem("bds-lang")||"IT"; }catch(e){ return "IT"; } }
   function createTop(){
-    if(document.getElementById("meteo-top")) return;
+    if(document.getElementById("meteo-bottom")) return;
     var top=document.createElement("div");
-    top.id="meteo-top";
-    top.style.cssText="position:fixed;top:56px;right:10px;z-index:9999;width:175px;padding:6px 8px;background:#fff7e6;border:none;border-radius:10px;text-align:center;font-family:system-ui,sans-serif;";
-    if(window.innerWidth<600){ top.style.left="auto"; top.style.right="8px"; top.style.width="175px"; top.style.top="52px"; }
+    top.id="meteo-bottom";
+    top.style.cssText="position:relative;flex:1 1 auto;margin:0 auto;padding:4px 6px;background:#fff7e6;border:1px solid #e8dcc8;border-radius:8px;text-align:center;font-family:system-ui,sans-serif;box-sizing:border-box;max-width:300px;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;flex-direction:row;";
+    if(window.innerWidth<600){ top.style.padding="22px 10px 26px"; }
     var lang=getLang();
     var titolo = lang==="EN" ? "☀️ Pula Weather - 2 days" : lang==="ES" ? "☀️ Tiempo en Pula - 2 días" : "☀️ Meteo Pula - 2 giorni";
-    top.innerHTML='<div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+titolo+'</div><div id="meteo-settimana" style="display:flex;gap:6px;justify-content:center;margin-top:6px;font-size:11px;">Carico...</div>';
-    document.body.appendChild(top);
+    top.innerHTML='<div style="font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0;line-height:1;">'+titolo+'</div><div id="meteo-settimana" style="display:flex;gap:5px;justify-content:center;flex-wrap:nowrap;flex-direction:row;font-size:10px;">Carico...</div>';
+    var fi=document.querySelector('.footer-inner'); var pCentro=fi ? fi.querySelector('p') : null; if(fi && pCentro){ fi.insertBefore(top, pCentro); } else { var fb=document.querySelector('.footer-bottom'); if(fb && fb.parentNode){ fb.parentNode.insertBefore(top, fb); } else { document.body.appendChild(top); } }
   }
   function icona(c){ if(c===0||c===1) return "☀️"; if(c===2) return "⛅"; if(c===3) return "☁️"; if(c>=51&&c<=67) return "🌧️"; if(c>=71&&c<=77) return "❄️"; if(c>=95) return "⛈️"; return "⛅"; }
   function render(daily){
     var lang=getLang();
     var titolo = lang==="EN" ? "☀️ Pula Weather - 2 days" : lang==="ES" ? "☀️ Tiempo en Pula - 2 días" : "☀️ Meteo Pula - 2 giorni";
-    var top=document.getElementById("meteo-top");
+    var top=document.getElementById("meteo-bottom");
     if(top){ var h=top.querySelector("div"); if(h) h.textContent=titolo; }
     var el=document.getElementById("meteo-settimana");
     if(!el) return;
     var html="";
     for(var i=0;i<2;i++){
       var nome = i===0 ? (lang==="EN" ? "Today" : lang==="ES" ? "Hoy" : "Oggi") : (lang==="EN" ? "Tomorrow" : lang==="ES" ? "Mañana" : "Domani");
-      html+='<div style="min-width:48px;background:#fff;border:none;border-radius:8px;padding:4px 2px;"><div style="font-weight:700;font-size:11px;">'+nome+'</div><div style="font-size:16px;">'+icona(daily.weather_code[i])+'</div><div><b>'+Math.round(daily.temperature_2m_max[i])+'°</b> '+Math.round(daily.temperature_2m_min[i])+'°</div></div>';
+      html+='<div style="min-width:64px;background:#fff;border:none;border-radius:7px;padding:3px 5px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;flex-direction:row;"><span style="font-weight:700;font-size:9px;line-height:1;">'+nome+'</span><span style="font-size:12px;line-height:1;">'+icona(daily.weather_code[i])+'</span><span style="font-size:10px;line-height:1;"><b>'+Math.round(daily.temperature_2m_max[i])+'°</b> '+Math.round(daily.temperature_2m_min[i])+'°</span></div>';
     }
     el.innerHTML=html;
   }
