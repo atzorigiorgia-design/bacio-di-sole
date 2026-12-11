@@ -1655,40 +1655,35 @@ Error generating stack: `+j.message+`
 
 <script>
 (function(){
-  // METEO PULA - in alto a destra, settimanale, vivo, ogni giorno, IT/EN/ES
   function getLang(){ try{ return localStorage.getItem("bds-lang")||"IT"; }catch(e){ return "IT"; } }
   function createTop(){
     if(document.getElementById("meteo-top")) return;
     var top=document.createElement("div");
     top.id="meteo-top";
-    top.style.cssText="position:fixed;top:56px;right:10px;z-index:9999;width:215px;padding:8px 10px;background:#fff7e6;border:none;border-radius:10px;text-align:center;font-family:system-ui,sans-serif;";
-    if(window.innerWidth<600){ top.style.left="auto"; top.style.right="8px"; top.style.width="200px"; top.style.top="52px"; }
+    top.style.cssText="position:fixed;top:56px;right:10px;z-index:9999;width:175px;padding:6px 8px;background:#fff7e6;border:none;border-radius:10px;text-align:center;font-family:system-ui,sans-serif;";
+    if(window.innerWidth<600){ top.style.left="auto"; top.style.right="8px"; top.style.width="175px"; top.style.top="52px"; }
     var lang=getLang();
-    var titolo = lang==="EN" ? "☀️ Pula Weather - 3 days" : lang==="ES" ? "☀️ Tiempo en Pula - 3 días" : "☀️ Meteo Pula - 3 giorni";
-    var sotto = lang==="EN" ? "Perfect for the sea in Nora and Chia" : lang==="ES" ? "Perfecto para el mar en Nora y Chia" : "Perfetto per mare a Nora e Chia";
-    top.innerHTML='<div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+titolo+'</div><div id="meteo-settimana" style="display:flex;gap:6px;justify-content:center;margin-top:6px;font-size:11px;">Carico...</div>';
+    var titolo = lang==="EN" ? "☀️ Pula Weather - 2 days" : lang==="ES" ? "☀️ Tiempo en Pula - 2 días" : "☀️ Meteo Pula - 2 giorni";
+    top.innerHTML='<div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+titolo+'</div><div id="meteo-settimana" style="display:flex;gap:6px;justify-content:center;margin-top:6px;font-size:11px;">Carico...</div>';
     document.body.appendChild(top);
   }
   function icona(c){ if(c===0||c===1) return "☀️"; if(c===2) return "⛅"; if(c===3) return "☁️"; if(c>=51&&c<=67) return "🌧️"; if(c>=71&&c<=77) return "❄️"; if(c>=95) return "⛈️"; return "⛅"; }
   function render(daily){
     var lang=getLang();
-    var giorni = lang==="EN" ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : lang==="ES" ? ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"] : ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
-    var oggi = lang==="EN" ? "Today" : lang==="ES" ? "Hoy" : "Oggi";
-    var titolo = lang==="EN" ? "☀️ Pula Weather - 3 days" : lang==="ES" ? "☀️ Tiempo en Pula - 3 días" : "☀️ Meteo Pula - 3 giorni";
+    var titolo = lang==="EN" ? "☀️ Pula Weather - 2 days" : lang==="ES" ? "☀️ Tiempo en Pula - 2 días" : "☀️ Meteo Pula - 2 giorni";
     var top=document.getElementById("meteo-top");
     if(top){ var h=top.querySelector("div"); if(h) h.textContent=titolo; }
     var el=document.getElementById("meteo-settimana");
     if(!el) return;
     var html="";
-    for(var i=0;i<3;i++){
-      var dt=new Date(daily.time[i]);
-      var nome = i===0 ? oggi : i===1 ? (lang==="EN" ? "Tomorrow" : lang==="ES" ? "Mañana" : "Domani") : (lang==="EN" ? "Day after" : lang==="ES" ? "Pasado mañana" : "Dopodomani");
-      html+='<div style="min-width:56px;background:#fff;border:none;border-radius:8px;padding:5px 3px;"><div style="font-weight:700;font-size:11px;">'+nome+'</div><div style="font-size:16px;">'+icona(daily.weather_code[i])+'</div><div><b>'+Math.round(daily.temperature_2m_max[i])+'°</b> '+Math.round(daily.temperature_2m_min[i])+'°</div></div>';
+    for(var i=0;i<2;i++){
+      var nome = i===0 ? (lang==="EN" ? "Today" : lang==="ES" ? "Hoy" : "Oggi") : (lang==="EN" ? "Tomorrow" : lang==="ES" ? "Mañana" : "Domani");
+      html+='<div style="min-width:48px;background:#fff;border:none;border-radius:8px;padding:4px 2px;"><div style="font-weight:700;font-size:11px;">'+nome+'</div><div style="font-size:16px;">'+icona(daily.weather_code[i])+'</div><div><b>'+Math.round(daily.temperature_2m_max[i])+'°</b> '+Math.round(daily.temperature_2m_min[i])+'°</div></div>';
     }
     el.innerHTML=html;
   }
   function fallback(){
-    var fake={time:["2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16"],weather_code:[0,0,2,0,0,2,0],temperature_2m_max:[24,25,23,24,25,23,24],temperature_2m_min:[15,16,14,15,16,14,15]};
+    var fake={time:["2026-12-10","2026-12-11"],weather_code:[0,0],temperature_2m_max:[24,25],temperature_2m_min:[15,16]};
     render(fake);
   }
   function load(){
@@ -1699,12 +1694,10 @@ Error generating stack: `+j.message+`
     .then(function(d){ clearTimeout(timer); render(d.daily); })
     .catch(function(){ clearTimeout(timer); fallback(); });
   }
-  // Aggiorna a mezzanotte
   try{ var now=new Date(); var mid=new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 5); setTimeout(function(){ location.reload(); }, mid.getTime()-now.getTime()); }catch(e){}
-  // Aggiorna quando cambi lingua
   document.addEventListener("click", function(e){
     var b=e.target.closest && e.target.closest(".lang-btn");
-    if(b){ setTimeout(function(){ createTop(); var lang=b.textContent.trim(); try{localStorage.setItem("bds-lang", lang);}catch(e){} load(); }, 200); }
+    if(b){ setTimeout(function(){ var lang=b.textContent.trim(); try{localStorage.setItem("bds-lang", lang);}catch(e){} createTop(); load(); }, 200); }
   });
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(load, 600); });
   else setTimeout(load, 600);
